@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.senior.dao.WeightAlertDao">
+    
+    <resultMap id="BaseResultMap" type="com.senior.domain.model.WeightAlertDo">
+        <id column="id" property="id"/>
+        <result column="animals_id" property="animalsId"/>
+        <result column="animals_name" property="animalsName"/>
+        <result column="growth_stage" property="growthStage"/>
+        <result column="previous_weight" property="previousWeight"/>
+        <result column="current_weight" property="currentWeight"/>
+        <result column="weight_change" property="weightChange"/>
+        <result column="threshold" property="threshold"/>
+        <result column="alert_time" property="alertTime"/>
+        <result column="is_read" property="isRead"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, animals_id, animals_name, growth_stage, previous_weight, current_weight, weight_change, threshold, alert_time, is_read, create_time
+    </sql>
+
+    <insert id="insert" parameterType="com.senior.domain.model.WeightAlertDo" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO weight_alert (animals_id, animals_name, growth_stage, previous_weight, current_weight, weight_change, threshold, alert_time, is_read, create_time)
+        VALUES (#{animalsId}, #{animalsName}, #{growthStage}, #{previousWeight}, #{currentWeight}, #{weightChange}, #{threshold}, #{alertTime}, #{isRead}, #{createTime})
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO weight_alert (animals_id, animals_name, growth_stage, previous_weight, current_weight, weight_change, threshold, alert_time, is_read, create_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.animalsId}, #{item.animalsName}, #{item.growthStage}, #{item.previousWeight}, #{item.currentWeight}, #{item.weightChange}, #{item.threshold}, #{item.alertTime}, #{item.isRead}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM weight_alert WHERE id = #{id}
+    </delete>
+
+    <update id="updateReadStatus">
+        UPDATE weight_alert SET is_read = #{isRead} WHERE id = #{id}
+    </update>
+
+    <update id="markAllRead">
+        UPDATE weight_alert SET is_read = 1 WHERE is_read = 0
+    </update>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM weight_alert
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectUnreadAlerts" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM weight_alert
+        WHERE is_read = 0
+        ORDER BY alert_time DESC
+    </select>
+
+    <select id="selectRecentAlerts" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM weight_alert
+        ORDER BY alert_time DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countUnread" resultType="int">
+        SELECT COUNT(*) FROM weight_alert WHERE is_read = 0
+    </select>
+</mapper>

@@ -1,0 +1,316 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.senior.dao.AnimalsDao">
+    <resultMap type="AnimalsQueryVoResponse"
+               id="AnimalsMap">
+        <result property="id" column="id"/>
+        <result property="genCode" column="gen_code"/>
+        <result property="name" column="name"/>
+        <result property="classifyId" column="classify_id"/>
+        <result property="houseId" column="house_id"/>
+        <result property="status" column="status"/>
+        <result property="growthStage" column="growth_stage"/>
+        <result property="weight" column="weight"/>
+        <result property="imageIds" column="image_ids"
+                typeHandler="com.senior.dao.typehandler.DelimitedLongTypeHandler"/>
+        <result property="description" column="description"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <!-- 关联表 (classify 的 name 字段) -->
+        <result property="classifyName" column="classifyName"/>
+        <!-- 关联表 (house 的 name 字段) -->
+        <result property="houseName" column="houseName"/>
+    </resultMap>
+
+    <sql id="Base_Column">
+        animals.id, animals.gen_code, animals.name, animals.classify_id, animals.house_id, animals.status, animals.growth_stage, animals.weight, animals.image_ids, animals.description, animals.create_by, animals.create_time, animals.update_time
+    </sql>
+
+    <sql id="Base_Join_Column">
+        animals.id, animals.gen_code, animals.name, animals.classify_id, animals.house_id, animals.status, animals.growth_stage, animals.weight, animals.image_ids, animals.description, animals.create_by, animals.create_time, animals.update_time, classify.name as classifyName, house.name as houseName
+    </sql>
+
+    <sql id="Conditions">
+        <where>
+            <if test="ids != null and ids.size > 0">
+                AND animals.Id IN
+                <foreach collection="ids" item="item" index="index" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="id != null ">
+                and animals.id
+                = #{id}
+            </if>
+            <if test="genCode != null and genCode != '' ">
+                and animals.gen_code
+                = #{genCode}
+            </if>
+            <if test="name != null and name != '' ">
+                and animals.name
+                like CONCAT('%', REPLACE(REPLACE(#{name},'%','\%'),'_','\_'), '%')
+            </if>
+            <if test="classifyId != null ">
+                and animals.classify_id
+                = #{classifyId}
+            </if>
+            <if test="houseId != null ">
+                and animals.house_id
+                = #{houseId}
+            </if>
+            <if test="status != null ">
+                and animals.status
+                = #{status}
+            </if>
+            <if test="imageIds != null and imageIds.size()>0">
+                and
+                <foreach collection="imageIds" item="item" index="index" open="(" separator="or"
+                         close=")">
+                    FIND_IN_SET(#{item}, animals.image_ids)
+                </foreach>
+            </if>
+            <if test="description != null and description != '' ">
+                and animals.description
+                = #{description}
+            </if>
+            <if test="createBy != null and createBy != '' ">
+                and animals.create_by
+                = #{createBy}
+            </if>
+            <if test="startCreateTime != null and startCreateTime > 0">
+                and animals.create_time >=
+                #{startCreateTime}
+            </if>
+            <if test="endCreateTime != null and endCreateTime > 0">
+                <![CDATA[ and animals.create_time < #{endCreateTime} ]]>
+            </if>
+            <if test="startUpdateTime != null and startUpdateTime > 0">
+                and animals.update_time >=
+                #{startUpdateTime}
+            </if>
+            <if test="endUpdateTime != null and endUpdateTime > 0">
+                <![CDATA[ and animals.update_time < #{endUpdateTime} ]]>
+            </if>
+            <!-- 关联表 (classify 的 name 字段) -->
+            <if test="classifyName != null and classifyName != ''">
+                and classify.name like CONCAT('%', REPLACE(REPLACE(#{classifyName},'%','\%'),'_','\_'), '%')
+            </if>
+            <!-- 关联表 (house 的 name 字段) -->
+            <if test="houseName != null and houseName != ''">
+                and house.name like CONCAT('%', REPLACE(REPLACE(#{houseName},'%','\%'),'_','\_'), '%')
+            </if>
+        </where>
+    </sql>
+
+    <sql id="PageConditions">
+        <if test="pageSize != null">
+            limit #{pageSize}
+        </if>
+        <if test="offset != null">
+            offset #{offset}
+        </if>
+    </sql>
+
+    <!--插入一条数据-->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into animals
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="genCode != null">gen_code,</if>
+            <if test="name != null">name,</if>
+            <if test="classifyId != null">classify_id,</if>
+            <if test="houseId != null">house_id,</if>
+            <if test="status != null">status,</if>
+            <if test="growthStage != null">growth_stage,</if>
+            <if test="weight != null">weight,</if>
+            <if test="imageIds != null">image_ids,</if>
+            <if test="description != null">description,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="genCode != null">
+                #{genCode},
+            </if>
+            <if test="name != null">
+                #{name},
+            </if>
+            <if test="classifyId != null">
+                #{classifyId},
+            </if>
+            <if test="houseId != null">
+                #{houseId},
+            </if>
+            <if test="status != null">
+                #{status},
+            </if>
+            <if test="growthStage != null">
+                #{growthStage},
+            </if>
+            <if test="weight != null">
+                #{weight},
+            </if>
+            <if test="imageIds != null">
+                #{imageIds, typeHandler=com.senior.dao.typehandler.DelimitedLongTypeHandler},
+            </if>
+            <if test="description != null">
+                #{description},
+            </if>
+            <if test="createBy != null">
+                #{createBy},
+            </if>
+            <if test="createTime != null">
+                #{createTime},
+            </if>
+            <if test="updateTime != null">
+                #{updateTime},
+            </if>
+        </trim>
+    </insert>
+
+    <!--根据主键id删除-->
+    <delete id="deleteById">
+        delete
+        from animals
+        where id = #{id}
+    </delete>
+
+    <!--根据主键id集合批量删除-->
+    <delete id="deleteByIds">
+        delete
+        from animals
+        where id in (
+        <foreach item="item" index="index" collection="ids" separator=",">
+            #{item}
+        </foreach>
+        )
+    </delete>
+
+    <!--根据主键id更新一条数据-->
+    <update id="updateById">
+        update animals
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="genCode != null and genCode != ''">
+                gen_code = #{genCode},
+            </if>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="classifyId != null">
+                classify_id = #{classifyId},
+            </if>
+            <if test="houseId != null">
+                house_id = #{houseId},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="growthStage != null">
+                growth_stage = #{growthStage},
+            </if>
+            <if test="weight != null">
+                weight = #{weight},
+            </if>
+            <if test="imageIds != null">
+                image_ids = #{imageIds
+                            ,typeHandler=com.senior.dao.typehandler.DelimitedLongTypeHandler},
+            </if>
+            <if test="description != null">
+                description = #{description},
+            </if>
+            <if test="createBy != null and createBy != ''">
+                create_by = #{createBy},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--根据id查询单条数据-->
+    <select id="getById" resultMap="AnimalsMap">
+        select
+        <include refid="Base_Join_Column"/>
+        from animals animals
+        left join classify classify on classify.id = animals.classify_id
+        left join house house on house.id = animals.house_id
+        where animals.id = #{id}
+    </select>
+
+    <!--根据id列表查询数据-->
+    <select id="getByIds" resultMap="AnimalsMap">
+        select
+        <include refid="Base_Join_Column"/>
+        from animals animals
+        left join classify classify on classify.id = animals.classify_id
+        left join house house on house.id = animals.house_id
+        where animals.id IN (
+        <foreach item="item" index="index" collection="ids" separator=",">
+            #{item}
+        </foreach>
+        )
+    </select>
+
+    <!--根据条件查询数据列表-->
+    <select id="queryList" resultMap="AnimalsMap">
+        select
+        <include refid="Base_Join_Column"/>
+        from animals animals
+        left join classify classify on classify.id = animals.classify_id
+        left join house house on house.id = animals.house_id
+        <include refid="Conditions"/>
+        order by animals.create_time desc
+        <include refid="PageConditions"/>
+    </select>
+
+    <!--根据条件查询数据并按日期聚合-->
+    <select id="groupBy" resultMap="AnimalsMap">
+        select count(*) count
+        <if test="groupType != null">
+            <choose>
+                <when test="groupType == @com.senior.common.enums.GroupType@MONTH">
+                    ,FROM_UNIXTIME(animals.create_time / 1000, '%Y-%m') AS date
+                </when>
+                <when test="groupType == @com.senior.common.enums.GroupType@DAY">
+                    ,FROM_UNIXTIME(animals.create_time / 1000, '%Y-%m-%d') AS date
+                </when>
+                <when test="groupType == @com.senior.common.enums.GroupType@HOURS">
+                    ,FROM_UNIXTIME(animals.create_time / 1000, '%H') AS date
+                </when>
+                <otherwise>
+                    ,FROM_UNIXTIME(animals}.create_time / 1000, '%Y-%m-%d') AS date
+                </otherwise>
+            </choose>
+            <if test="groupFields != null and groupFields.size > 0">
+                <foreach collection="groupFields" item="item" index="index" open="," separator="," close=" ">
+                    ${item}
+                </foreach>
+            </if>
+        </if>
+        from animals animals
+        <include refid="Conditions"/>
+        group by date
+        <if test="groupFields != null and groupFields.size > 0">
+            <foreach collection="groupFields" item="item" index="index" open="," separator=","
+                     close=" ">
+                ${item}
+            </foreach>
+        </if>
+    </select>
+
+    <!--根据条件查询数据条数-->
+    <select id="queryCount" resultType="Long">
+        select
+        count(*)
+        from animals animals
+        left join classify classify on classify.id = animals.classify_id
+        left join house house on house.id = animals.house_id
+        <include refid="Conditions"/>
+    </select>
+
+</mapper>

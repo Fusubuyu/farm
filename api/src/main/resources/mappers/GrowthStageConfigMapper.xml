@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.senior.dao.GrowthStageConfigDao">
+    
+    <resultMap id="BaseResultMap" type="com.senior.domain.model.GrowthStageConfigDo">
+        <id column="id" property="id"/>
+        <result column="stage_code" property="stageCode"/>
+        <result column="stage_name" property="stageName"/>
+        <result column="min_weight" property="minWeight"/>
+        <result column="max_weight" property="maxWeight"/>
+        <result column="alert_threshold" property="alertThreshold"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="description" property="description"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, stage_code, stage_name, min_weight, max_weight, alert_threshold, sort_order, description, create_by, create_time, update_time
+    </sql>
+
+    <insert id="insert" parameterType="com.senior.domain.model.GrowthStageConfigDo" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO growth_stage_config (stage_code, stage_name, min_weight, max_weight, alert_threshold, sort_order, description, create_by, create_time, update_time)
+        VALUES (#{stageCode}, #{stageName}, #{minWeight}, #{maxWeight}, #{alertThreshold}, #{sortOrder}, #{description}, #{createBy}, #{createTime}, #{updateTime})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM growth_stage_config WHERE id = #{id}
+    </delete>
+
+    <update id="update" parameterType="com.senior.domain.model.GrowthStageConfigDo">
+        UPDATE growth_stage_config
+        <set>
+            <if test="stageCode != null">stage_code = #{stageCode},</if>
+            <if test="stageName != null">stage_name = #{stageName},</if>
+            <if test="minWeight != null">min_weight = #{minWeight},</if>
+            <if test="maxWeight != null">max_weight = #{maxWeight},</if>
+            <if test="alertThreshold != null">alert_threshold = #{alertThreshold},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM growth_stage_config
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByStageCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM growth_stage_config
+        WHERE stage_code = #{stageCode}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM growth_stage_config where id > 0
+        ORDER BY sort_order ASC
+    </select>
+
+    <select id="selectMaxStageCode" resultType="java.lang.Integer">
+        SELECT IFNULL(MAX(stage_code), 0) FROM growth_stage_config
+    </select>
+
+    <!-- 根据体重查询对应的生长阶段 -->
+    <select id="selectByWeight" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM growth_stage_config
+        WHERE min_weight &lt;= #{weight} AND max_weight &gt;= #{weight}
+        ORDER BY sort_order ASC
+        LIMIT 1
+    </select>
+</mapper>

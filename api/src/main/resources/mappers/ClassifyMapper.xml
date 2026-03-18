@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.senior.dao.ClassifyDao">
+    <resultMap type="ClassifyQueryVoResponse"
+               id="ClassifyMap">
+        <result property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="imageIds" column="image_ids"
+                typeHandler="com.senior.dao.typehandler.DelimitedLongTypeHandler"/>
+        <result property="description" column="description"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="Base_Column">
+        classify
+        .
+        id
+        , classify.name, classify.image_ids, classify.description, classify.create_by, classify.create_time, classify.update_time    </sql>
+
+    <sql id="Base_Join_Column">
+        classify
+        .
+        id
+        , classify.name, classify.image_ids, classify.description, classify.create_by, classify.create_time, classify.update_time     </sql>
+
+    <sql id="Conditions">
+        <where>
+            <if test="ids != null and ids.size > 0">
+                AND classify.Id IN
+                <foreach collection="ids" item="item" index="index" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <if test="id != null ">
+                and classify.id
+                = #{id}
+            </if>
+            <if test="name != null and name != '' ">
+                and classify.name
+                like CONCAT('%', REPLACE(REPLACE(#{name},'%','\%'),'_','\_'), '%')
+            </if>
+            <if test="imageIds != null and imageIds.size()>0">
+                and
+                <foreach collection="imageIds" item="item" index="index" open="(" separator="or"
+                         close=")">
+                    FIND_IN_SET(#{item}, classify.image_ids)
+                </foreach>
+            </if>
+            <if test="description != null and description != '' ">
+                and classify.description
+                = #{description}
+            </if>
+            <if test="createBy != null and createBy != '' ">
+                and classify.create_by
+                = #{createBy}
+            </if>
+            <if test="startCreateTime != null and startCreateTime > 0">
+                and classify.create_time >=
+                #{startCreateTime}
+            </if>
+            <if test="endCreateTime != null and endCreateTime > 0">
+                <![CDATA[ and classify.create_time < #{endCreateTime} ]]>
+            </if>
+            <if test="startUpdateTime != null and startUpdateTime > 0">
+                and classify.update_time >=
+                #{startUpdateTime}
+            </if>
+            <if test="endUpdateTime != null and endUpdateTime > 0">
+                <![CDATA[ and classify.update_time < #{endUpdateTime} ]]>
+            </if>
+        </where>
+    </sql>
+
+    <sql id="PageConditions">
+        <if test="pageSize != null">
+            limit #{pageSize}
+        </if>
+        <if test="offset != null">
+            offset #{offset}
+        </if>
+    </sql>
+
+    <!--插入一条数据-->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into classify
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="imageIds != null">image_ids,</if>
+            <if test="description != null">description,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">
+                #{name},
+            </if>
+            <if test="imageIds != null">
+                #{imageIds, typeHandler=com.senior.dao.typehandler.DelimitedLongTypeHandler},
+            </if>
+            <if test="description != null">
+                #{description},
+            </if>
+            <if test="createBy != null">
+                #{createBy},
+            </if>
+            <if test="createTime != null">
+                #{createTime},
+            </if>
+            <if test="updateTime != null">
+                #{updateTime},
+            </if>
+        </trim>
+    </insert>
+
+    <!--根据主键id删除-->
+    <delete id="deleteById">
+        delete
+        from classify
+        where id = #{id}
+    </delete>
+
+    <!--根据主键id集合批量删除-->
+    <delete id="deleteByIds">
+        delete
+        from classify
+        where id in (
+        <foreach item="item" index="index" collection="ids" separator=",">
+            #{item}
+        </foreach>
+        )
+    </delete>
+
+    <!--根据主键id更新一条数据-->
+    <update id="updateById">
+        update classify
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="imageIds != null">
+                image_ids = #{imageIds
+                            ,typeHandler=com.senior.dao.typehandler.DelimitedLongTypeHandler},
+            </if>
+            <if test="description != null">
+                description = #{description},
+            </if>
+            <if test="createBy != null and createBy != ''">
+                create_by = #{createBy},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <!--根据id查询单条数据-->
+    <select id="getById" resultMap="ClassifyMap">
+        select
+        <include refid="Base_Join_Column"/>
+        from classify classify
+        where classify.id = #{id}
+    </select>
+
+    <!--根据id列表查询数据-->
+    <select id="getByIds" resultMap="ClassifyMap">
+        select
+        <include refid="Base_Join_Column"/>
+        from classify classify
+        where classify.id IN (
+        <foreach item="item" index="index" collection="ids" separator=",">
+            #{item}
+        </foreach>
+        )
+    </select>
+
+    <!--根据条件查询数据列表-->
+    <select id="queryList" resultMap="ClassifyMap">
+        select
+        <include refid="Base_Join_Column"/>
+        from classify classify
+        <include refid="Conditions"/>
+        order by classify.create_time desc
+        <include refid="PageConditions"/>
+    </select>
+
+    <!--根据条件查询数据并按日期聚合-->
+    <select id="groupBy" resultMap="ClassifyMap">
+        select count(*) count
+        <if test="groupType != null">
+            <choose>
+                <when test="groupType == @com.senior.common.enums.GroupType@MONTH">
+                    ,FROM_UNIXTIME(classify.create_time / 1000, '%Y-%m') AS date
+                </when>
+                <when test="groupType == @com.senior.common.enums.GroupType@DAY">
+                    ,FROM_UNIXTIME(classify.create_time / 1000, '%Y-%m-%d') AS date
+                </when>
+                <when test="groupType == @com.senior.common.enums.GroupType@HOURS">
+                    ,FROM_UNIXTIME(classify.create_time / 1000, '%H') AS date
+                </when>
+                <otherwise>
+                    ,FROM_UNIXTIME(classify}.create_time / 1000, '%Y-%m-%d') AS date
+                </otherwise>
+            </choose>
+            <if test="groupFields != null and groupFields.size > 0">
+                <foreach collection="groupFields" item="item" index="index" open="," separator="," close=" ">
+                    ${item}
+                </foreach>
+            </if>
+        </if>
+        from classify classify
+        <include refid="Conditions"/>
+        group by date
+        <if test="groupFields != null and groupFields.size > 0">
+            <foreach collection="groupFields" item="item" index="index" open="," separator=","
+                     close=" ">
+                ${item}
+            </foreach>
+        </if>
+    </select>
+
+    <!--根据条件查询数据条数-->
+    <select id="queryCount" resultType="Long">
+        select
+        count(*)
+        from classify classify
+        <include refid="Conditions"/>
+    </select>
+
+</mapper>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.senior.dao.WeightRecordDao">
+    <resultMap type="com.senior.domain.model.WeightRecordDo" id="WeightRecordMap">
+        <result property="id" column="id"/>
+        <result property="animalsId" column="animals_id"/>
+        <result property="weight" column="weight"/>
+        <result property="recordTime" column="record_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <!--插入一条数据-->
+    <insert id="insert" keyProperty="id" useGeneratedKeys="true">
+        insert into weight_record
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="animalsId != null">animals_id,</if>
+            <if test="weight != null">weight,</if>
+            <if test="recordTime != null">record_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="animalsId != null">#{animalsId},</if>
+            <if test="weight != null">#{weight},</if>
+            <if test="recordTime != null">#{recordTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <!--根据牲畜ID查询体重记录-->
+    <select id="queryByAnimalsId" resultMap="WeightRecordMap">
+        select id, animals_id, weight, record_time, create_by, create_time
+        from weight_record
+        where animals_id = #{animalsId}
+        order by record_time desc
+    </select>
+
+    <!--根据牲畜ID查询最近N条体重记录-->
+    <select id="queryRecentByAnimalsId" resultMap="WeightRecordMap">
+        select id, animals_id, weight, record_time, create_by, create_time
+        from weight_record
+        where animals_id = #{animalsId}
+        order by record_time desc
+        limit #{limit}
+    </select>
+
+    <!--查询所有牲畜的最近两条体重记录-->
+    <select id="queryAllRecentRecords" resultMap="WeightRecordMap">
+        select wr.id, wr.animals_id, wr.weight, wr.record_time, wr.create_by, wr.create_time
+        from weight_record wr
+        inner join (
+            select animals_id, max(record_time) as max_time
+            from weight_record
+            group by animals_id
+        ) latest on wr.animals_id = latest.animals_id
+        order by wr.animals_id, wr.record_time desc
+    </select>
+
+</mapper>

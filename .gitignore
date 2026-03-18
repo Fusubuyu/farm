@@ -1,0 +1,18 @@
+target
+.attach*
+.DS_Store
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.ipr
+*.iml
+
+### Eclipse ###
+.project
+.classpath
+.settings/
+.factorypath
+
+doc/_book
+web/node_modules
